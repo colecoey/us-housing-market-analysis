@@ -228,3 +228,46 @@ FROM raw.rent
 WHERE rent_value IS NOT NULL
 GROUP BY region_id
 ORDER BY earliest_date;
+
+
+
+/*
+	Rate data exploratory analysis
+	
+*/
+
+
+
+-- Inspect data
+SELECT *
+FROM raw.rates
+LIMIT 10;
+
+-- Check for duplicate rates
+SELECT DISTINCT observation_date
+FROM raw.rates
+GROUP BY observation_date
+HAVING COUNT(*) > 1;
+
+-- Inspect date coverage
+SELECT
+	MAX(observation_date) AS latest,
+	MIN(observation_date) AS earliest
+FROM raw.rates;
+
+
+-- Group weekly rates to match granularity of other data
+SELECT
+	ROUND(AVG(mortgage_rate), 4),
+	DATE_TRUNC('month', observation_date)::DATE AS months
+FROM raw.rates
+GROUP BY months
+ORDER BY 2;
+
+-- Inspect rates for current year
+SELECT
+	MAX(mortgage_rate) AS highest_rate,
+	MIN(mortgage_rate) AS lowest_rate,
+	AVG(mortgage_rate) AS average_rate
+FROM raw.rates
+WHERE EXTRACT(YEAR FROM observation_date) = 2026;
